@@ -76,28 +76,7 @@
     <section class="certification section"><p class="section-label">04 — VALIDATED EXPERTISE</p><div class="cert-card"><div class="cert-icon">M</div><div><p>PROFESSIONAL CERTIFICATION</p><h2>MikroTik Certified<br>Network Associate</h2><span>MTCNA · 2024</span></div><div class="cert-mark">✓<small>VERIFIED</small></div></div></section>
 
     <section class="contact section" id="contact">
-      <div class="contact-network" aria-hidden="true">
-        <svg viewBox="0 0 420 420" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <circle cx="210" cy="210" r="166" fill="url(#network-globe)" stroke="#c5f564" stroke-opacity=".4" stroke-width="1.5"/>
-          <ellipse cx="210" cy="210" rx="72" ry="166" stroke="#c5f564" stroke-opacity=".42"/>
-          <ellipse cx="210" cy="210" rx="132" ry="166" stroke="#c5f564" stroke-opacity=".24"/>
-          <path d="M56 155c42 27 96 41 154 41s112-14 154-41M44 210h332M56 265c42-27 96-41 154-41s112 14 154 41" stroke="#c5f564" stroke-opacity=".35"/>
-          <path d="M90 105 165 166l93-42 77 91-73 98-105-24-76 53" stroke="#c5f564" stroke-opacity=".55" stroke-width="1.5"/>
-          <circle cx="90" cy="105" r="5" fill="#c5f564"/>
-          <circle cx="165" cy="166" r="5" fill="#f1f2ea"/>
-          <circle cx="258" cy="124" r="5" fill="#c5f564"/>
-          <circle cx="335" cy="215" r="5" fill="#f1f2ea"/>
-          <circle cx="262" cy="313" r="5" fill="#c5f564"/>
-          <circle cx="157" cy="289" r="5" fill="#f1f2ea"/>
-          <circle cx="81" cy="342" r="5" fill="#c5f564"/>
-          <defs>
-            <radialGradient id="network-globe" cx="0" cy="0" r="1" gradientTransform="translate(145 135) rotate(52) scale(260)">
-              <stop stop-color="#c5f564" stop-opacity=".14"/>
-              <stop offset="1" stop-color="#101713" stop-opacity="0"/>
-            </radialGradient>
-          </defs>
-        </svg>
-      </div>
+      <canvas class="contact-particles" aria-hidden="true"></canvas>
       <p class="section-label">05 — LET'S BUILD RELIABLE NETWORKS</p>
       <h2>Your next dependable<br><em>network teammate.</em></h2>
       <p class="contact-copy">Sedang terbuka untuk peluang sebagai Network Engineer, NOC Specialist, maupun IT Support Professional. Mari bicara tentang bagaimana saya dapat berkontribusi untuk tim Anda.</p>
@@ -125,39 +104,143 @@
     });
 
     const contactSection = document.querySelector(".contact");
-    const contactNetwork = document.querySelector(".contact-network");
+    const contactCanvas = document.querySelector(".contact-particles");
+    const contactContext = contactCanvas.getContext("2d");
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const supportsHover = window.matchMedia("(hover: hover)").matches;
 
-    if (!reducedMotion.matches && window.matchMedia("(hover: hover)").matches) {
-      let pointerFrame;
+    if (!contactContext) {
+      console.error("Canvas 2D context is unavailable for the contact background.");
+    } else {
+      const pointer = { x: 0.5, y: 0.5, targetX: 0.5, targetY: 0.5, active: false };
+      let particles = [];
+      let canvasWidth = 0;
+      let canvasHeight = 0;
+      let pixelRatio = 1;
+      let animationFrame;
 
-      contactSection.addEventListener("pointermove", (event) => {
-        if (event.pointerType === "touch") return;
-        const clientX = event.clientX;
-        const clientY = event.clientY;
-        cancelAnimationFrame(pointerFrame);
-        pointerFrame = requestAnimationFrame(() => {
-          const bounds = contactSection.getBoundingClientRect();
-          const x = (clientX - bounds.left) / bounds.width;
-          const y = (clientY - bounds.top) / bounds.height;
-          contactNetwork.style.setProperty("--move-x", `${(x - 0.5) * 28}px`);
-          contactNetwork.style.setProperty("--move-y", `${(y - 0.5) * 22}px`);
-          contactNetwork.style.setProperty("--rotate-x", `${(0.5 - y) * 10}deg`);
-          contactNetwork.style.setProperty("--rotate-y", `${(x - 0.5) * 12}deg`);
-          contactSection.style.setProperty("--pointer-x", `${x * 100}%`);
-          contactSection.style.setProperty("--pointer-y", `${y * 100}%`);
+      const resizeCanvas = () => {
+        const bounds = contactSection.getBoundingClientRect();
+        canvasWidth = bounds.width;
+        canvasHeight = bounds.height;
+        pixelRatio = Math.min(window.devicePixelRatio || 1, 1.5);
+        contactCanvas.width = Math.round(canvasWidth * pixelRatio);
+        contactCanvas.height = Math.round(canvasHeight * pixelRatio);
+        contactContext.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+        const particleCount = Math.min(92, Math.max(32, Math.round((canvasWidth * canvasHeight) / 9000)));
+        particles = Array.from({ length: particleCount }, () => ({
+          x: Math.random(),
+          y: Math.random(),
+          depth: 0.2 + Math.random() * 0.8,
+          phase: Math.random() * Math.PI * 2
+        }));
+      };
+
+      const drawParticles = (time) => {
+        if (!canvasWidth || !canvasHeight) return;
+        pointer.x += (pointer.targetX - pointer.x) * 0.08;
+        pointer.y += (pointer.targetY - pointer.y) * 0.08;
+        contactContext.clearRect(0, 0, canvasWidth, canvasHeight);
+
+        const offsetX = (pointer.x - 0.5) * 54;
+        const offsetY = (pointer.y - 0.5) * 38;
+        const positions = particles.map((particle) => {
+          const depth = 0.25 + particle.depth * 0.9;
+          const drift = time * 0.00015 + particle.phase;
+          return {
+            x: particle.x * canvasWidth + offsetX * depth + Math.sin(drift) * 3 * depth,
+            y: particle.y * canvasHeight + offsetY * depth + Math.cos(drift * 0.8) * 3 * depth,
+            depth
+          };
         });
+
+        for (let i = 0; i < positions.length; i++) {
+          const point = positions[i];
+          for (let j = i + 1; j < positions.length; j++) {
+            const neighbor = positions[j];
+            const distance = Math.hypot(point.x - neighbor.x, point.y - neighbor.y);
+            if (distance < 145) {
+              const opacity = (1 - distance / 145) * Math.min(point.depth, neighbor.depth) * 0.42;
+              contactContext.strokeStyle = `rgba(197, 245, 100, ${opacity})`;
+              contactContext.lineWidth = 0.7;
+              contactContext.beginPath();
+              contactContext.moveTo(point.x, point.y);
+              contactContext.lineTo(neighbor.x, neighbor.y);
+              contactContext.stroke();
+            }
+          }
+        }
+
+        if (pointer.active) {
+          const pointerX = pointer.x * canvasWidth;
+          const pointerY = pointer.y * canvasHeight;
+          positions.forEach((point) => {
+            const distance = Math.hypot(point.x - pointerX, point.y - pointerY);
+            if (distance < 190) {
+              contactContext.strokeStyle = `rgba(197, 245, 100, ${(1 - distance / 190) * 0.3})`;
+              contactContext.beginPath();
+              contactContext.moveTo(pointerX, pointerY);
+              contactContext.lineTo(point.x, point.y);
+              contactContext.stroke();
+            }
+          });
+        }
+
+        positions.forEach((point) => {
+          contactContext.fillStyle = point.depth > 0.9 ? "#f1f2ea" : "#c5f564";
+          contactContext.globalAlpha = 0.22 + point.depth * 0.48;
+          contactContext.beginPath();
+          contactContext.arc(point.x, point.y, 0.7 + point.depth * 1.1, 0, Math.PI * 2);
+          contactContext.fill();
+        });
+        contactContext.globalAlpha = 1;
+      };
+
+      const animate = (time) => {
+        drawParticles(time);
+        if (!reducedMotion.matches && supportsHover && document.visibilityState === "visible") {
+          animationFrame = requestAnimationFrame(animate);
+        }
+      };
+
+      const motionEnabled = !reducedMotion.matches && supportsHover;
+      resizeCanvas();
+
+      if (motionEnabled) {
+        contactSection.addEventListener("pointermove", (event) => {
+          if (event.pointerType === "touch") return;
+          const bounds = contactSection.getBoundingClientRect();
+          pointer.targetX = (event.clientX - bounds.left) / bounds.width;
+          pointer.targetY = (event.clientY - bounds.top) / bounds.height;
+          pointer.active = true;
+          contactSection.style.setProperty("--pointer-x", `${pointer.targetX * 100}%`);
+          contactSection.style.setProperty("--pointer-y", `${pointer.targetY * 100}%`);
+        });
+
+        contactSection.addEventListener("pointerleave", () => {
+          pointer.targetX = 0.5;
+          pointer.targetY = 0.5;
+          pointer.active = false;
+          contactSection.style.removeProperty("--pointer-x");
+          contactSection.style.removeProperty("--pointer-y");
+        });
+      }
+
+      window.addEventListener("resize", () => {
+        resizeCanvas();
+        if (reducedMotion.matches || !supportsHover) drawParticles(performance.now());
       });
 
-      contactSection.addEventListener("pointerleave", () => {
-        cancelAnimationFrame(pointerFrame);
-        contactNetwork.style.removeProperty("--move-x");
-        contactNetwork.style.removeProperty("--move-y");
-        contactNetwork.style.removeProperty("--rotate-x");
-        contactNetwork.style.removeProperty("--rotate-y");
-        contactSection.style.removeProperty("--pointer-x");
-        contactSection.style.removeProperty("--pointer-y");
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "hidden") {
+          cancelAnimationFrame(animationFrame);
+        } else if (motionEnabled) {
+          animationFrame = requestAnimationFrame(animate);
+        }
       });
+
+      if (motionEnabled) animationFrame = requestAnimationFrame(animate);
+      else drawParticles(performance.now());
     }
   </script>
 </body>
