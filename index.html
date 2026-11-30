@@ -13,7 +13,10 @@
 <body>
   <div class="noise"></div>
   <header class="navbar">
-    <a class="brand" href="#home"><span class="brand-photo"><img src="profile.png" alt="Foto Saefudin"></span> SAEFUDIN.</a>
+    <div class="brand-lockup">
+      <button class="profile-trigger brand-photo" type="button" aria-label="Perbesar foto Saefudin"><img src="profile.png" alt=""></button>
+      <a class="brand" href="#home">SAEFUDIN.</a>
+    </div>
     <nav aria-label="Navigasi utama">
       <a href="#about">Profil</a><a href="#experience">Pengalaman</a><a href="#skills">Keahlian</a>
     </nav>
@@ -73,6 +76,25 @@
 
     <section class="contact section" id="contact"><p class="section-label">05 — LET'S BUILD RELIABLE NETWORKS</p><h2>Your next dependable<br><em>network teammate.</em></h2><p class="contact-copy">Sedang terbuka untuk peluang sebagai Network Engineer, NOC Specialist, maupun IT Support Professional. Mari bicara tentang bagaimana saya dapat berkontribusi untuk tim Anda.</p><div class="contact-actions"><a class="button primary large" href="mailto:Saefudindin11@gmail.com">Kirim email <span>↗</span></a><a class="contact-link" href="https://wa.me/6281228359028" target="_blank" rel="noopener">WhatsApp<br><strong>+62 812 2835 9028</strong></a></div></section>
   </main>
-  <footer><a class="brand" href="#home"><span>SF</span> SAEFUDIN.</a><p>Kebumen, Jawa Tengah · Indonesia</p><p>© 2025 Saefudin. Built for what’s next.</p></footer>
+  <footer><div class="brand-lockup"><button class="profile-trigger brand-photo" type="button" aria-label="Perbesar foto Saefudin"><img src="profile.png" alt=""></button><a class="brand" href="#home">SAEFUDIN.</a></div><p>Kebumen, Jawa Tengah · Indonesia</p><p>© 2025 Saefudin. Built for what’s next.</p></footer>
+  <dialog class="profile-dialog" aria-label="Foto profil Saefudin">
+    <button class="profile-dialog-close" type="button" aria-label="Tutup foto">×</button>
+    <img src="profile.png" alt="Foto Saefudin">
+  </dialog>
+  <script>
+    const profileDialog = document.querySelector(".profile-dialog");
+
+    document.querySelectorAll(".profile-trigger").forEach((trigger) => {
+      trigger.addEventListener("click", () => profileDialog.showModal());
+    });
+
+    profileDialog.querySelector(".profile-dialog-close").addEventListener("click", () => {
+      profileDialog.close();
+    });
+
+    profileDialog.addEventListener("click", (event) => {
+      if (event.target === profileDialog) profileDialog.close();
+    });
+  </script>
 </body>
 </html>
