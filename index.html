@@ -75,7 +75,34 @@
 
     <section class="certification section"><p class="section-label">04 — VALIDATED EXPERTISE</p><div class="cert-card"><div class="cert-icon">M</div><div><p>PROFESSIONAL CERTIFICATION</p><h2>MikroTik Certified<br>Network Associate</h2><span>MTCNA · 2024</span></div><div class="cert-mark">✓<small>VERIFIED</small></div></div></section>
 
-    <section class="contact section" id="contact"><p class="section-label">05 — LET'S BUILD RELIABLE NETWORKS</p><h2>Your next dependable<br><em>network teammate.</em></h2><p class="contact-copy">Sedang terbuka untuk peluang sebagai Network Engineer, NOC Specialist, maupun IT Support Professional. Mari bicara tentang bagaimana saya dapat berkontribusi untuk tim Anda.</p><div class="contact-actions"><a class="button primary large" href="mailto:Saefudindin11@gmail.com">Kirim email <span>↗</span></a><a class="contact-link" href="https://wa.me/6281228359028" target="_blank" rel="noopener">WhatsApp<br><strong>+62 812 2835 9028</strong></a></div></section>
+    <section class="contact section" id="contact">
+      <div class="contact-network" aria-hidden="true">
+        <svg viewBox="0 0 420 420" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="210" cy="210" r="166" fill="url(#network-globe)" stroke="#c5f564" stroke-opacity=".4" stroke-width="1.5"/>
+          <ellipse cx="210" cy="210" rx="72" ry="166" stroke="#c5f564" stroke-opacity=".42"/>
+          <ellipse cx="210" cy="210" rx="132" ry="166" stroke="#c5f564" stroke-opacity=".24"/>
+          <path d="M56 155c42 27 96 41 154 41s112-14 154-41M44 210h332M56 265c42-27 96-41 154-41s112 14 154 41" stroke="#c5f564" stroke-opacity=".35"/>
+          <path d="M90 105 165 166l93-42 77 91-73 98-105-24-76 53" stroke="#c5f564" stroke-opacity=".55" stroke-width="1.5"/>
+          <circle cx="90" cy="105" r="5" fill="#c5f564"/>
+          <circle cx="165" cy="166" r="5" fill="#f1f2ea"/>
+          <circle cx="258" cy="124" r="5" fill="#c5f564"/>
+          <circle cx="335" cy="215" r="5" fill="#f1f2ea"/>
+          <circle cx="262" cy="313" r="5" fill="#c5f564"/>
+          <circle cx="157" cy="289" r="5" fill="#f1f2ea"/>
+          <circle cx="81" cy="342" r="5" fill="#c5f564"/>
+          <defs>
+            <radialGradient id="network-globe" cx="0" cy="0" r="1" gradientTransform="translate(145 135) rotate(52) scale(260)">
+              <stop stop-color="#c5f564" stop-opacity=".14"/>
+              <stop offset="1" stop-color="#101713" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+        </svg>
+      </div>
+      <p class="section-label">05 — LET'S BUILD RELIABLE NETWORKS</p>
+      <h2>Your next dependable<br><em>network teammate.</em></h2>
+      <p class="contact-copy">Sedang terbuka untuk peluang sebagai Network Engineer, NOC Specialist, maupun IT Support Professional. Mari bicara tentang bagaimana saya dapat berkontribusi untuk tim Anda.</p>
+      <div class="contact-actions"><a class="button primary large" href="mailto:Saefudindin11@gmail.com">Kirim email <span>↗</span></a><a class="contact-link" href="https://wa.me/6281228359028" target="_blank" rel="noopener">WhatsApp<br><strong>+62 812 2835 9028</strong></a></div>
+    </section>
   </main>
   <footer><div class="brand-lockup"><button class="profile-trigger brand-photo" type="button" aria-label="Perbesar foto Saefudin"><img src="profile.png" alt=""></button><a class="brand" href="#home">SAEFUDIN.</a></div><p>Kebumen, Jawa Tengah · Indonesia</p><p>© 2025 Saefudin. Built for what’s next.</p></footer>
   <dialog class="profile-dialog" aria-label="Foto profil Saefudin">
@@ -96,6 +123,42 @@
     profileDialog.addEventListener("click", (event) => {
       if (event.target === profileDialog) profileDialog.close();
     });
+
+    const contactSection = document.querySelector(".contact");
+    const contactNetwork = document.querySelector(".contact-network");
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    if (!reducedMotion.matches && window.matchMedia("(hover: hover)").matches) {
+      let pointerFrame;
+
+      contactSection.addEventListener("pointermove", (event) => {
+        if (event.pointerType === "touch") return;
+        const clientX = event.clientX;
+        const clientY = event.clientY;
+        cancelAnimationFrame(pointerFrame);
+        pointerFrame = requestAnimationFrame(() => {
+          const bounds = contactSection.getBoundingClientRect();
+          const x = (clientX - bounds.left) / bounds.width;
+          const y = (clientY - bounds.top) / bounds.height;
+          contactNetwork.style.setProperty("--move-x", `${(x - 0.5) * 28}px`);
+          contactNetwork.style.setProperty("--move-y", `${(y - 0.5) * 22}px`);
+          contactNetwork.style.setProperty("--rotate-x", `${(0.5 - y) * 10}deg`);
+          contactNetwork.style.setProperty("--rotate-y", `${(x - 0.5) * 12}deg`);
+          contactSection.style.setProperty("--pointer-x", `${x * 100}%`);
+          contactSection.style.setProperty("--pointer-y", `${y * 100}%`);
+        });
+      });
+
+      contactSection.addEventListener("pointerleave", () => {
+        cancelAnimationFrame(pointerFrame);
+        contactNetwork.style.removeProperty("--move-x");
+        contactNetwork.style.removeProperty("--move-y");
+        contactNetwork.style.removeProperty("--rotate-x");
+        contactNetwork.style.removeProperty("--rotate-y");
+        contactSection.style.removeProperty("--pointer-x");
+        contactSection.style.removeProperty("--pointer-y");
+      });
+    }
   </script>
 </body>
 </html>
