@@ -1,9 +1,9 @@
 :root {
-  --ink: #101713;
+  --ink: #0b1f35;
   --paper: #f1f2ea;
   --lime: #c5f564;
   --muted: #9aa39b;
-  --line: rgba(16, 23, 19, 0.16);
+  --line: rgba(11, 31, 53, 0.16);
 }
 * {
   box-sizing: border-box;
@@ -72,28 +72,25 @@ body {
   background: var(--ink);
   color: #f8fbf3;
   position: relative;
+  isolation: isolate;
   display: flex;
   align-items: center;
   overflow: hidden;
   padding-top: 80px;
   padding-bottom: 110px;
 }
-.hero:before {
-  content: "";
-  width: 46vw;
-  height: 46vw;
-  border: 1px solid rgba(197, 245, 100, 0.15);
-  border-radius: 50%;
+.hero-particles {
   position: absolute;
-  right: -13vw;
-  top: -16vw;
-  box-shadow:
-    0 0 0 60px rgba(197, 245, 100, 0.025),
-    0 0 0 120px rgba(197, 245, 100, 0.018);
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.78;
+  pointer-events: none;
 }
 .hero-copy {
   position: relative;
-  z-index: 1;
+  z-index: 2;
   max-width: 760px;
 }
 .eyebrow,
@@ -173,9 +170,9 @@ h2 em {
   bottom: 84px;
   width: 270px;
   padding: 20px;
-  background: #1d2922;
+  background: #112c47;
   border: 1px solid rgba(197, 245, 100, 0.22);
-  z-index: 1;
+  z-index: 2;
 }
 .status-top {
   display: flex;
@@ -250,6 +247,7 @@ h2 em {
 }
 .hero-footer {
   position: absolute;
+  z-index: 2;
   bottom: 28px;
   left: clamp(24px, 8vw, 138px);
   right: clamp(24px, 8vw, 138px);
@@ -315,7 +313,7 @@ h2 em {
   gap: 24px;
 }
 .metrics > div {
-  border-right: 1px solid rgba(16, 23, 19, 0.25);
+  border-right: 1px solid rgba(11, 31, 53, 0.25);
 }
 .metrics > div:last-child {
   border: 0;
@@ -488,7 +486,7 @@ h2 em {
   margin-top: -14px;
 }
 .contact {
-  background: #17221b;
+  background: #0d2540;
   color: #f5f7ee;
   padding-top: 130px;
   padding-bottom: 110px;
@@ -504,6 +502,7 @@ h2 em {
   pointer-events: none;
   background: radial-gradient(circle at var(--pointer-x, 78%) var(--pointer-y, 48%), rgba(197, 245, 100, 0.12), transparent 24rem);
 }
+.hero-particles,
 .contact-particles {
   position: absolute;
   inset: 0;
@@ -610,7 +609,7 @@ footer p {
     border: 0;
   }
   .metrics > div {
-    border-bottom: 1px solid rgba(16, 23, 19, 0.25);
+    border-bottom: 1px solid rgba(11, 31, 53, 0.25);
     padding-bottom: 20px;
   }
   .experience,
@@ -785,6 +784,7 @@ footer p {
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .hero-particles,
   .contact-particles {
     opacity: 0.5;
   }

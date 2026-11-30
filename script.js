@@ -12,15 +12,16 @@ profileDialog.addEventListener("click", (event) => {
   if (event.target === profileDialog) profileDialog.close();
 });
 
-const contactSection = document.querySelector(".contact");
-const contactCanvas = document.querySelector(".contact-particles");
-const contactContext = contactCanvas.getContext("2d");
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const supportsHover = window.matchMedia("(hover: hover)").matches;
 
-if (!contactContext) {
-  console.error("Canvas 2D context is unavailable for the contact background.");
-} else {
+const setupParticleField = (section, canvas) => {
+  const context = canvas.getContext("2d");
+  if (!context) {
+    console.error(`Canvas 2D context is unavailable for .${canvas.className}.`);
+    return;
+  }
+
   const pointer = { x: 0.5, y: 0.5, targetX: 0.5, targetY: 0.5, active: false };
   let particles = [];
   let canvasWidth = 0;
@@ -29,13 +30,13 @@ if (!contactContext) {
   let animationFrame;
 
   const resizeCanvas = () => {
-    const bounds = contactSection.getBoundingClientRect();
+    const bounds = section.getBoundingClientRect();
     canvasWidth = bounds.width;
     canvasHeight = bounds.height;
     pixelRatio = Math.min(window.devicePixelRatio || 1, 1.5);
-    contactCanvas.width = Math.round(canvasWidth * pixelRatio);
-    contactCanvas.height = Math.round(canvasHeight * pixelRatio);
-    contactContext.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+    canvas.width = Math.round(canvasWidth * pixelRatio);
+    canvas.height = Math.round(canvasHeight * pixelRatio);
+    context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
     const particleCount = Math.min(92, Math.max(32, Math.round((canvasWidth * canvasHeight) / 9000)));
     particles = Array.from({ length: particleCount }, () => ({
       x: Math.random(),
@@ -49,7 +50,7 @@ if (!contactContext) {
     if (!canvasWidth || !canvasHeight) return;
     pointer.x += (pointer.targetX - pointer.x) * 0.08;
     pointer.y += (pointer.targetY - pointer.y) * 0.08;
-    contactContext.clearRect(0, 0, canvasWidth, canvasHeight);
+    context.clearRect(0, 0, canvasWidth, canvasHeight);
 
     const offsetX = (pointer.x - 0.5) * 54;
     const offsetY = (pointer.y - 0.5) * 38;
@@ -70,12 +71,12 @@ if (!contactContext) {
         const distance = Math.hypot(point.x - neighbor.x, point.y - neighbor.y);
         if (distance < 145) {
           const opacity = (1 - distance / 145) * Math.min(point.depth, neighbor.depth) * 0.42;
-          contactContext.strokeStyle = `rgba(197, 245, 100, ${opacity})`;
-          contactContext.lineWidth = 0.7;
-          contactContext.beginPath();
-          contactContext.moveTo(point.x, point.y);
-          contactContext.lineTo(neighbor.x, neighbor.y);
-          contactContext.stroke();
+          context.strokeStyle = `rgba(197, 245, 100, ${opacity})`;
+          context.lineWidth = 0.7;
+          context.beginPath();
+          context.moveTo(point.x, point.y);
+          context.lineTo(neighbor.x, neighbor.y);
+          context.stroke();
         }
       }
     }
@@ -86,23 +87,23 @@ if (!contactContext) {
       positions.forEach((point) => {
         const distance = Math.hypot(point.x - pointerX, point.y - pointerY);
         if (distance < 190) {
-          contactContext.strokeStyle = `rgba(197, 245, 100, ${(1 - distance / 190) * 0.3})`;
-          contactContext.beginPath();
-          contactContext.moveTo(pointerX, pointerY);
-          contactContext.lineTo(point.x, point.y);
-          contactContext.stroke();
+          context.strokeStyle = `rgba(197, 245, 100, ${(1 - distance / 190) * 0.3})`;
+          context.beginPath();
+          context.moveTo(pointerX, pointerY);
+          context.lineTo(point.x, point.y);
+          context.stroke();
         }
       });
     }
 
     positions.forEach((point) => {
-      contactContext.fillStyle = point.depth > 0.9 ? "#f1f2ea" : "#c5f564";
-      contactContext.globalAlpha = 0.22 + point.depth * 0.48;
-      contactContext.beginPath();
-      contactContext.arc(point.x, point.y, 0.7 + point.depth * 1.1, 0, Math.PI * 2);
-      contactContext.fill();
+      context.fillStyle = point.depth > 0.9 ? "#f1f2ea" : "#c5f564";
+      context.globalAlpha = 0.22 + point.depth * 0.48;
+      context.beginPath();
+      context.arc(point.x, point.y, 0.7 + point.depth * 1.1, 0, Math.PI * 2);
+      context.fill();
     });
-    contactContext.globalAlpha = 1;
+    context.globalAlpha = 1;
   };
 
   const animate = (time) => {
@@ -116,22 +117,22 @@ if (!contactContext) {
   resizeCanvas();
 
   if (motionEnabled) {
-    contactSection.addEventListener("pointermove", (event) => {
+    section.addEventListener("pointermove", (event) => {
       if (event.pointerType === "touch") return;
-      const bounds = contactSection.getBoundingClientRect();
+      const bounds = section.getBoundingClientRect();
       pointer.targetX = (event.clientX - bounds.left) / bounds.width;
       pointer.targetY = (event.clientY - bounds.top) / bounds.height;
       pointer.active = true;
-      contactSection.style.setProperty("--pointer-x", `${pointer.targetX * 100}%`);
-      contactSection.style.setProperty("--pointer-y", `${pointer.targetY * 100}%`);
+      section.style.setProperty("--pointer-x", `${pointer.targetX * 100}%`);
+      section.style.setProperty("--pointer-y", `${pointer.targetY * 100}%`);
     });
 
-    contactSection.addEventListener("pointerleave", () => {
+    section.addEventListener("pointerleave", () => {
       pointer.targetX = 0.5;
       pointer.targetY = 0.5;
       pointer.active = false;
-      contactSection.style.removeProperty("--pointer-x");
-      contactSection.style.removeProperty("--pointer-y");
+      section.style.removeProperty("--pointer-x");
+      section.style.removeProperty("--pointer-y");
     });
   }
 
@@ -150,4 +151,8 @@ if (!contactContext) {
 
   if (motionEnabled) animationFrame = requestAnimationFrame(animate);
   else drawParticles(performance.now());
-}
+};
+
+document.querySelectorAll(".hero-particles, .contact-particles").forEach((canvas) => {
+  setupParticleField(canvas.closest("section"), canvas);
+});
